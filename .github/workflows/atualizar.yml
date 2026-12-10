@@ -1,0 +1,42 @@
+name: Atualizar projetos
+
+# Gera o projetos.json (lista de projetos + READMEs) que o site lê.
+# Roda sozinho todo dia, a cada alteração no repositório e quando você clicar em "Run workflow".
+on:
+  schedule:
+    - cron: '17 8 * * *' # todo dia, 04:17 no horário de Manaus
+  push:
+    branches: [main]
+    paths-ignore: [projetos.json]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: atualizar-projetos
+  cancel-in-progress: true
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Gerar projetos.json
+        run: node scripts/atualizar-projetos.mjs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Salvar se mudou
+        run: |
+          if [ -n "$(git status --porcelain projetos.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add projetos.json
+            git commit -m "Atualiza projetos.json"
+            git push
+          else
+            echo "Nada mudou."
+          fi

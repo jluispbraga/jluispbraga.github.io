@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>José Braga · Engenharia de dados</title>
+<meta name="description" content="José Braga, analista de sistemas e engenheiro de dados em Manaus. ETL, SQL, Databricks, Python e IA. Projetos, experiência e contato.">
+<meta name="theme-color" content="#00a862">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="José Braga · Engenharia de dados">
+<meta property="og:description" content="ETL, SQL, Databricks, Python e IA. Projetos, experiência e contato.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2300a862'/%3E%3Ctext x='32' y='43' font-family='Arial,sans-serif' font-weight='700' font-size='30' text-anchor='middle' fill='%230b0b10'%3EJB%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* Ideia: o site se comporta como um pipeline de dados (fontes, ETL, lakehouse, modelos).
+   O pipeline animado do topo é o único movimento da página; o resto é quieto.
+   Cores: branco, tinta #0b0b10, verde sinal #00a862, névoa #eafaf2. Fontes: Space Grotesk + Inter. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#07130d);--ink:light-dark(#0b0b10,#e8f4ed);--mut:light-dark(#555b66,#9cb4a7);--line:light-dark(#e2e7e4,#1c3327);--mist:light-dark(#eafaf2,#0c1f16);--card:light-dark(#fff,#0b1a12);--g:#00a862;--gt:light-dark(#00703f,#45d699)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-weight:500;line-height:1.05;text-wrap:balance;margin:0}
+h2{font-size:clamp(28px,4vw,40px)}h3{font-size:20px}p{margin:0}a{color:inherit}
+[hidden]{display:none!important}
+.wrap{max-width:1240px;margin:0 auto}.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.alt{background:var(--mist)}
+.head{margin-bottom:28px}.head p{color:var(--mut);margin-top:10px;max-width:62ch}
+.h3{font-size:22px;margin:0 0 16px}
+:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+.skip{position:absolute;left:-999px;top:8px;z-index:9;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px}.skip:focus{left:8px}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--ink);background:none;color:var(--ink);text-decoration:none;font:500 15px Inter,system-ui,sans-serif;cursor:pointer}
+.btn.pri{background:var(--ink);color:var(--bg)}.btn:hover{border-color:var(--g)}.btn svg{width:18px;height:18px;fill:currentColor}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+/* navegação */
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:22px;padding:10px max(5vw,16px)}
+nav b{font:600 18px "Space Grotesk",system-ui,sans-serif;margin-right:auto}
+nav .links{display:contents}nav a{text-decoration:none;color:var(--mut);font-size:15px;padding:8px 0}nav a:hover{color:var(--ink)}
+nav a.navcta{color:var(--bg);background:var(--ink);padding:0 16px;min-height:40px;border-radius:999px;display:inline-flex;align-items:center;font-weight:500}nav a.navcta:hover{color:var(--bg);opacity:.85}
+@media(max-width:700px){nav .links{display:none}}
+
+/* topo */
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.top{display:flex;gap:20px;align-items:center;margin-bottom:16px}
+.av{width:76px;height:76px;border-radius:50%;flex:none;background:var(--mist);display:grid;place-items:center;font:600 26px "Space Grotesk",sans-serif;color:var(--gt);overflow:hidden;border:2px solid var(--g)}.av img{width:100%;height:100%;object-fit:cover}
+.hero h1{font-size:clamp(40px,7vw,76px);letter-spacing:-.02em}
+.role{font-size:clamp(18px,2.2vw,22px);margin-bottom:14px;text-wrap:balance}
+.sum{color:var(--mut);font-size:17px;max-width:62ch;margin-bottom:22px}
+.ficha{margin:0;padding:4px 22px;border-radius:20px;background:var(--mist)}
+.ficha>div{display:grid;grid-template-columns:minmax(0,6em) minmax(0,1fr);gap:12px;padding:14px 0;border-top:1.5px solid color-mix(in srgb,var(--ink) 12%,transparent)}
+.ficha>div:first-child{border-top:0}.ficha dt{color:var(--mut);font-size:14px;padding-top:2px}.ficha dd{margin:0;font-weight:500}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--g);margin-right:8px}
+.fig{position:relative}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.pipe{margin-top:32px;min-height:250px;border-radius:20px;background:var(--mist)}
+@keyframes flow{to{stroke-dashoffset:-28}}.flow{stroke-dasharray:6 8;animation:flow 1s linear infinite}
+@media(max-width:900px){.hero-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.pipe{min-height:520px}.av{width:60px;height:60px;font-size:20px}.top{gap:14px}}
+
+/* faixa de números */
+.green{background:var(--g);color:#0b0b10}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;border-top:1.5px solid #0b0b10;padding-top:20px}
+.stat b{display:block;font:500 clamp(32px,5vw,52px)/1 "Space Grotesk",sans-serif;white-space:nowrap}.stat span{font-size:15px;display:block;margin-top:8px}
+.green small{display:block;margin-top:20px;font-size:13px}
+@media(max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* projetos */
+.cases{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;margin-bottom:44px}
+.case{background:var(--mist);border-radius:20px;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr);border:1.5px solid color-mix(in srgb,var(--g) 35%,transparent)}
+.cover{background:var(--card);border-bottom:1.5px solid var(--line);aspect-ratio:16/8;max-height:300px;width:100%;display:grid;place-items:center}.cover img{width:100%;height:100%;object-fit:contain}
+.cb{padding:22px;display:flex;flex-direction:column;gap:12px}.cb h3{font-size:24px;overflow-wrap:anywhere}
+.cl{padding-bottom:10px}.cr{padding-top:0}
+@media(min-width:900px){
+  .case{grid-template-columns:minmax(0,3fr) minmax(0,2fr);grid-template-rows:auto 1fr}
+  .cl{grid-column:1;grid-row:1/3;padding:28px}
+  .cover{grid-column:2;grid-row:1;max-height:none;border-left:1.5px solid var(--line)}
+  .cr{grid-column:2;grid-row:2;padding:28px}
+  .cover~.cr{padding-top:22px}
+}
+.lead{color:var(--mut)}
+.cb dl{margin:0;display:grid;gap:10px}.cb dt{font-size:14px;font-weight:600;color:var(--gt)}.cb dd{margin:2px 0 0;font-size:15px;color:var(--mut)}.cb dd ul{margin:0;padding-left:18px}.cb dd li{margin:2px 0}
+.status{align-self:flex-start;font-size:13px;font-weight:600;color:var(--gt);background:var(--bg);padding:3px 10px;border-radius:999px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto;padding-top:6px}.acts .btn{min-height:40px;font-size:14px;padding:0 16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
+.chip{min-height:40px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:none;color:var(--ink);font:500 15px Inter,sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.more{margin-top:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:10px}.card:hover{border-color:var(--g)}
+.foot{margin-top:auto;display:flex;flex-direction:column;gap:10px}.card h3{overflow-wrap:anywhere}.card h3 a{text-decoration:none}.card h3 a:hover{text-decoration:underline}.card p{color:var(--mut);font-size:15px;flex:1}
+.tags{display:flex;flex-wrap:wrap;gap:6px}.tags span{font-size:13px;padding:2px 10px;border-radius:999px;background:var(--mist);color:var(--gt)}.case .tags span{background:var(--bg)}
+.meta{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mut);align-items:center}.meta i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}.meta a{color:var(--gt);font-weight:600}
+.sk{height:170px;border-radius:16px;background:linear-gradient(90deg,var(--mist),var(--line),var(--mist));background-size:200% 100%;animation:sh 1.2s infinite}@keyframes sh{to{background-position:-200% 0}}
+.empty{padding:28px;border:1.5px dashed var(--line);border-radius:16px;color:var(--mut);grid-column:1/-1}.empty p{margin:0}.empty .why{margin-top:10px;font-size:13px;max-width:62ch;text-wrap:pretty}.empty .btn{margin-top:16px}
+
+/* serviços */
+.svc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px;margin-bottom:40px}
+.svc article{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:20px}.svc p{color:var(--mut);font-size:15px;margin-top:8px}
+.steps{list-style:none;margin:0 0 36px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:24px}
+.steps li{position:relative;border-top:2px dashed var(--g);padding-top:16px}.steps li::before{content:"";position:absolute;top:-6px;left:0;width:10px;height:10px;border-radius:50%;background:var(--g)}
+.steps b{display:block;font:500 18px "Space Grotesk",sans-serif;margin-bottom:4px}.steps span{color:var(--mut);font-size:15px}
+
+/* trajetória */
+.two{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(32px,5vw,72px)}.two h2{margin-bottom:28px}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.tl{list-style:none;margin:0;padding:0;border-left:2px solid var(--line)}
+.tl>li{position:relative;padding:0 0 28px 24px}.tl>li::before{content:"";position:absolute;left:-7px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--g)}.tl>li.now::before{background:var(--g)}
+.tl .when{font-size:14px;color:var(--mut);margin:6px 0 10px;white-space:nowrap}.tl ul{margin:0;padding-left:18px;color:var(--mut);font-size:15px}.tl ul li{margin-bottom:4px}
+.impact{margin-top:10px;font-weight:600;color:var(--gt);font-size:15px}
+.edu{border-top:1.5px solid var(--line);padding:16px 0}.edu h3{font-size:18px}.edu p{margin-top:6px;color:var(--mut);font-size:15px}
+
+/* competências e depoimentos */
+.skills{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:20px}
+.sg{border-top:3px solid var(--g);padding-top:16px}.sg h3{margin-bottom:14px}.sg ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}.sg li{border:1.5px solid var(--line);border-radius:10px;padding:6px 12px;font-size:15px;background:var(--card)}
+.quotes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+.q{margin:0;border:1.5px solid var(--line);border-radius:16px;padding:22px;background:var(--card)}.q blockquote{margin:0 0 14px;font-size:17px}.q figcaption{color:var(--mut);font-size:14px}
+
+/* contato */
+footer{background:var(--ink);color:var(--bg)}footer h2{font-size:clamp(32px,5vw,52px);margin-bottom:16px}footer p{max-width:60ch;opacity:.8;margin-bottom:24px}
+.ct{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px 24px}
+.ct a{display:block;border-top:1.5px solid color-mix(in srgb,var(--bg) 35%,transparent);padding:14px 0;text-decoration:none;overflow-wrap:anywhere}.ct a span{display:block;font-size:13px;opacity:.7}.ct a:hover b{color:var(--g)}.ct b{font-weight:500;font-size:17px}
+.copy{margin-top:20px;border-color:var(--bg);color:var(--bg)}
+footer .fine{margin:40px 0 0;font-size:13px;opacity:.6}
+</style>
+</head>
+<body>
+<a class="skip" href="#projetos">Pular para os projetos</a>
+<nav><div class="wrap"><b>José Braga</b>
+  <span class="links"><a href="#projetos">Projetos</a><a href="#servicos">Serviços</a><a href="#trajetoria">Trajetória</a><a href="#competencias">Competências</a></span>
+  <a class="navcta" href="#contato">Contato</a></div></nav>
+
+<header class="band hero"><div class="wrap">
+  <div class="hero-grid">
+    <div>
+      <div class="top"><div class="av" id="av" aria-hidden="true">JB</div><h1>José Braga</h1></div>
+      <p class="role">Analista de sistemas e engenheiro de dados</p>
+      <p class="sum">Construo rotinas de ETL, consultas SQL e pipelines no Databricks que apoiam processos de negócio. Curso Análise e Desenvolvimento de Sistemas no Instituto Infnet e pesquiso IA, de Transformers a modelos de difusão. Busco projetos em Data Engineering, Cloud, Big Data e Machine Learning.</p>
+      <div class="btns">
+        <a class="btn pri" href="#projetos">Ver projetos</a>
+        <a class="btn" href="#contato">Falar comigo</a>
+        <a class="btn" data-cv href="#" hidden>Baixar currículo</a>
+        <a class="btn" id="gh" href="https://github.com/jluispbraga"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0a8 8 0 0 0-2.5 15.6c.4 0 .5-.2.5-.4v-1.5c-2.2.5-2.7-1-2.7-1-.4-.9-.9-1.2-.9-1.2-.7-.5.1-.5.1-.5.8.1 1.2.8 1.2.8.7 1.3 1.9.9 2.4.7 0-.5.3-.9.5-1.1-1.8-.2-3.6-.9-3.6-4 0-.9.3-1.6.8-2.1-.1-.2-.4-1 .1-2.1 0 0 .7-.2 2.2.8a7.5 7.5 0 0 1 4 0c1.5-1 2.2-.8 2.2-.8.4 1.1.2 1.9.1 2.1.5.6.8 1.3.8 2.1 0 3.1-1.9 3.7-3.6 3.9.3.3.5.8.5 1.5v2.2c0 .2.1.5.6.4A8 8 0 0 0 8 0Z"/></svg>GitHub</a>
+        <a class="btn" id="li" href="#"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M0 1.1C0 .5.5 0 1.2 0h13.6c.7 0 1.2.5 1.2 1.1v13.8c0 .6-.5 1.1-1.2 1.1H1.2C.5 16 0 15.5 0 14.9V1.1Zm4.9 12.3V6.2H2.5v7.2h2.4ZM3.7 5.2c.8 0 1.4-.6 1.4-1.3 0-.8-.5-1.3-1.3-1.3S2.4 3.1 2.4 3.9c0 .7.5 1.3 1.3 1.3Zm4.9 8.2v-4c0-.2 0-.4.1-.6.2-.4.6-.9 1.3-.9.9 0 1.2.7 1.2 1.7v3.8h2.4V9.3c0-2.2-1.2-3.2-2.7-3.2-1.3 0-1.8.7-2.2 1.2v-1H6.2v7.1h2.4Z"/></svg>LinkedIn</a>
+      </div>
+    </div>
+    <dl class="ficha">
+      <div><dt>Atuação</dt><dd>Analista de sistemas na FPFtech, desde 2023</dd></div>
+      <div><dt>Stack</dt><dd>Python, SQL, Databricks, ETL e Big Data</dd></div>
+      <div><dt>Estudo</dt><dd>Análise e Desenvolvimento de Sistemas, Instituto Infnet</dd></div>
+      <div><dt>Local</dt><dd>Manaus, AM (UTC−4)</dd></div>
+      <div id="fStatus"><dt>Status</dt><dd><span class="dot"></span><span id="disp">Aberto a projetos freelance e novas oportunidades</span></dd></div>
+    </dl>
+  </div>
+  <div class="fig pipe" aria-label="Pipeline de dados: fontes, ETL, lakehouse e modelos de IA"><svg id="pipe" role="img"></svg></div>
+</div></header>
+
+<section class="band green"><div class="wrap">
+  <div class="stats">
+    <div class="stat"><b id="sRepos">…</b><span>projetos neste portfólio</span></div>
+    <div class="stat"><b id="sLang">…</b><span>linguagens nos projetos</span></div>
+    <div class="stat"><b id="sLast">…</b><span>último código enviado</span></div>
+    <div class="stat"><b id="sAnos">3+</b><span>anos com dados na FPFtech</span></div>
+  </div>
+  <small>Números e projetos lidos do GitHub a cada visita.</small>
+</div></section>
+
+<section class="band" id="projetos"><div class="wrap">
+  <div class="head"><h2>Projetos</h2><p id="projSub">Direto do meu GitHub, sempre atualizado.</p></div>
+  <div id="featWrap" hidden><h3 class="h3">Em destaque</h3><div class="cases" id="cases"></div></div>
+  <div id="restWrap">
+    <h3 class="h3" id="restHead" hidden>Mais no GitHub</h3>
+    <div class="chips" id="chips" role="group" aria-label="Filtrar por linguagem"></div>
+    <div class="grid" id="grid" aria-live="polite"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
+    <button class="chip more" id="more" hidden>Mostrar todos</button>
+  </div>
+  <noscript><p class="empty">Ative o JavaScript para ver os projetos aqui, ou abra <a href="https://github.com/jluispbraga">github.com/jluispbraga</a>.</p></noscript>
+</div></section>
+
+<section class="band alt" id="servicos"><div class="wrap">
+  <div class="head"><h2>Como posso ajudar</h2><p>Projetos de dados e automação, do levantamento de requisitos à documentação.</p></div>
+  <div class="svc">
+    <article><h3>Pipelines e ETL</h3><p>Extração, limpeza e carga de dados de várias fontes, com Python, SQL e Databricks.</p></article>
+    <article><h3>Consultas e preparação de dados</h3><p>Consultas SQL e tratamento de grandes volumes para relatórios e análises.</p></article>
+    <article><h3>Automação e integração</h3><p>Processos manuais automatizados e sistemas conectados, para a informação circular sem retrabalho.</p></article>
+    <article><h3>Backend e APIs em Python</h3><p>Serviços e APIs em Python e Django para sistemas que precisam receber ou entregar dados.</p></article>
+  </div>
+  <h3 class="h3">Como funciona</h3>
+  <ol class="steps">
+    <li><b>Entender</b><span>Levantamento de requisitos com quem usa os dados.</span></li>
+    <li><b>Construir</b><span>ETL, consultas SQL e processamento no Databricks.</span></li>
+    <li><b>Manter</b><span>Correção de bugs e evolução do que já está no ar.</span></li>
+    <li><b>Documentar</b><span>Documentação técnica de cada solução entregue.</span></li>
+  </ol>
+  <div class="btns">
+    <a class="btn pri" href="mailto:jluispbraga@gmail.com?subject=Conversa%20sobre%20projeto">Conversar sobre um projeto</a>
+    <a class="btn" data-fr href="#" hidden>Ver meu perfil no 99Freelas</a>
+  </div>
+</div></section>
+
+<section class="band" id="trajetoria"><div class="wrap two">
+  <div>
+    <h2>Trajetória</h2>
+    <ul class="tl">
+      <li class="now"><h3>Analista de sistemas, FPFtech</h3><p class="when">abr 2025 – hoje, Amazonas</p>
+        <ul><li>Desenvolvimento e manutenção de soluções corporativas</li><li>Construção de processos ETL e manipulação de grandes volumes de dados</li><li>Consultas SQL e levantamento de requisitos com as áreas de negócio</li><li>Correção de bugs, evolução de sistemas e documentação técnica</li></ul>
+        <!-- Para mostrar um resultado real (sem dados confidenciais da empresa), acrescente aqui:
+             <p class="impact">Exemplo: reduzi de 2 horas para 10 minutos a carga diária do relatório X</p> -->
+      </li>
+      <li><h3>Analista de sistemas, FPFtech</h3><p class="when">mai 2023 – abr 2025, Manaus</p></li>
+    </ul>
+  </div>
+  <div>
+    <h2>Formação e certificações</h2>
+    <div class="edu"><h3>Análise e Desenvolvimento de Sistemas</h3><p>Instituto Infnet, em andamento desde jan 2024</p></div>
+    <div class="edu"><h3>Núcleo de Capacitação em IA (NCIA)</h3><p>Qualificação profissional</p></div>
+    <div class="edu"><h3>Big Data</h3><p>Qualificação profissional</p></div>
+    <div class="edu"><h3>Quantum Enigmas</h3><p>Certificação</p></div>
+    <div class="edu"><h3>Inglês intermediário (B1)</h3><p>EF SET English Certificate, 49/100</p></div>
+  </div>
+</div></section>
+
+<section class="band alt" id="competencias"><div class="wrap">
+  <div class="head"><h2>Competências</h2></div>
+  <div class="skills">
+    <div class="sg"><h3>Dados</h3><ul><li>SQL</li><li>ETL</li><li>Databricks</li><li>Big Data</li><li>Grandes volumes de dados</li></ul></div>
+    <div class="sg"><h3>Programação</h3><ul><li>Python</li><li>Django</li><li>APIs</li><li>Automação</li></ul></div>
+    <div class="sg"><h3>Inteligência artificial</h3><ul><li>Transformers e chatbots</li><li>NLP com RNNs e atenção</li><li>Autoencoders</li><li>GANs</li><li>Modelos de difusão</li></ul></div>
+    <div class="sg"><h3>Sistemas</h3><ul><li>Levantamento de requisitos</li><li>Manutenção e evolução</li><li>Correção de bugs</li><li>Documentação técnica</li></ul></div>
+  </div>
+</div></section>
+
+<section class="band" id="depoimentos" hidden><div class="wrap"><div class="head"><h2>Quem já trabalhou comigo</h2></div><div class="quotes" id="quotes"></div></div></section>
+
+<footer class="band" id="contato"><div class="wrap">
+  <h2>Vamos conversar</h2>
+  <p>Aberto a projetos e oportunidades em engenharia de dados, cloud e machine learning.</p>
+  <div class="ct">
+    <a href="mailto:jluispbraga@gmail.com"><span>E-mail</span><b>jluispbraga@gmail.com</b></a>
+    <a id="li2" href="#"><span>LinkedIn</span><b>José Braga</b></a>
+    <a href="https://github.com/jluispbraga"><span>GitHub</span><b>@jluispbraga</b></a>
+    <a data-fr href="#" hidden><span>Freelas</span><b>99Freelas</b></a>
+    <a data-cv href="#" hidden><span>Currículo</span><b>Baixar em PDF</b></a>
+  </div>
+  <button class="btn copy" id="copy" type="button">Copiar e-mail</button>
+  <p class="fine">© <span id="yr"></span> José Braga, Manaus, AM (UTC−4)</p>
+</div></footer>
+
+<script>
+{
+/* ===== CONFIGURAÇÃO: é o único lugar que você precisa mexer ===== */
+const CFG = {
+  usuario: 'jluispbraga',
+  email: 'jluispbraga@gmail.com',
+  linkedin: 'https://www.linkedin.com/in/jos%C3%A9-braga-4795652a1',
+  disponivel: 'Aberto a projetos freelance e novas oportunidades', // '' esconde o status
+  curriculo: '',     // ex.: 'curriculo.pdf' (suba o arquivo junto com o index.html). Vazio esconde o botão
+  freelas: '',       // link do seu perfil no 99Freelas. Vazio esconde o botão
+  depoimentos: [],   // ex.: [{texto:'Entregou no prazo.', nome:'Nome', cargo:'Empresa'}]. Vazio esconde a seção
+  destaques: ['multimodal-lakehouse', 'Tender', 'scikit-learn-fundamentos'], // repositórios em destaque, pelo nome (até 4, na ordem daqui)
+  ocultar: [                   // repositórios que não aparecem no site, pelo nome (* vale por qualquer trecho, ? por uma letra)
+    'portfolio',
+    'jose_braga_*', 'projeto-bloco*', 'projeto-de-bloco*', 'programacao-*', 'at-*', '*-tp?'  // trabalhos da faculdade
+  ],
+  exigirConteudo: true,        // true: só aparece repositório com descrição ou com README que tenha texto
+  topicoDestaque: 'portfolio', // tópico do GitHub que também põe um repositório em destaque
+  topicoOcultar: 'oculto',     // tópico do GitHub que esconde um repositório daqui
+  inicioCarreira: '2023-05-01',
+  limiteInicial: 9,
+  snapshotMaxDias: 7
+};
+/* ================================================================ */
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl = u => /^https?:\/\//i.test(u || '') ? u : '';
+const pretty = n => { const s = n.replace(/[-_]+/g, ' ').trim(); return s.charAt(0).toUpperCase() + s.slice(1); };
+const LC = {Python:'#3572A5',JavaScript:'#f1e05a',TypeScript:'#3178c6','Jupyter Notebook':'#DA5B0B',HTML:'#e34c26',CSS:'#663399',Java:'#b07219','C#':'#178600','C++':'#f34b7d',C:'#555555',Go:'#00ADD8',Shell:'#89e051',PHP:'#4F5D95',R:'#198CE7',Scala:'#c22d40',SQL:'#e38c00',TSQL:'#e38c00',PLpgSQL:'#336790',Kotlin:'#A97BFF',Dart:'#00B4AB',Rust:'#dea584',Ruby:'#701516'};
+const BADGE = {producao:'Em produção','em-producao':'Em produção',production:'Em produção','em-andamento':'Em andamento',wip:'Em andamento','in-progress':'Em andamento'};
+const SKIP = [CFG.topicoDestaque, CFG.topicoOcultar, ...Object.keys(BADGE)];
+
+/* ---- links, botões e blocos opcionais ---- */
+$('li').href = $('li2').href = CFG.linkedin;
+$('yr').textContent = new Date().getFullYear();
+$('sAnos').textContent = Math.floor((Date.now() - new Date(CFG.inicioCarreira + 'T12:00:00')) / 3.156e10) + '+';
+if (CFG.disponivel) $('disp').textContent = CFG.disponivel; else $('fStatus').hidden = true;
+if (CFG.curriculo) document.querySelectorAll('[data-cv]').forEach(a => { a.href = CFG.curriculo; a.hidden = false; });
+if (safeUrl(CFG.freelas)) document.querySelectorAll('[data-fr]').forEach(a => { a.href = CFG.freelas; a.hidden = false; });
+const dep = CFG.depoimentos.filter(d => d && d.texto && d.nome);
+if (dep.length){ $('quotes').innerHTML = dep.map(d => `<figure class="q"><blockquote>“${esc(d.texto)}”</blockquote><figcaption><b>${esc(d.nome)}</b>${d.cargo ? ', ' + esc(d.cargo) : ''}</figcaption></figure>`).join(''); $('depoimentos').hidden = false; }
+$('copy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(CFG.email); $('copy').textContent = 'E-mail copiado'; setTimeout(() => $('copy').textContent = 'Copiar e-mail', 2500); }
+  catch (e) { $('copy').textContent = CFG.email; }
+});
+
+function rel(iso){
+  const d = Math.max(0, Math.round((Date.now() - new Date(iso)) / 864e5));
+  if (d === 0) return 'hoje'; if (d === 1) return 'ontem';
+  if (d < 30) return 'há ' + d + ' dias';
+  const m = Math.round(d / 30); if (m < 12) return 'há ' + m + (m === 1 ? ' mês' : ' meses');
+  const a = Math.round(d / 365); return 'há ' + a + (a === 1 ? ' ano' : ' anos');
+}
+
+/* ---- pipeline do topo, desenhado no tamanho real ---- */
+const ST = [{t:'Fontes', s:'APIs, bancos, arquivos', i:'db'},{t:'ETL', s:'Python e SQL', i:'etl'},{t:'Lakehouse', s:'Databricks e Big Data', i:'lake'},{t:'Modelos', s:'NLP e Transformers', i:'nn'}];
+function icon(k){
+  const g = 'var(--g)', ink = 'var(--ink)';
+  if (k === 'db') return `<ellipse cx="0" cy="-14" rx="16" ry="6" fill="${g}"/><path d="M-16 -14v26a16 6 0 0 0 32 0v-26a16 6 0 0 1-32 0Z" fill="${g}" opacity=".55"/><path d="M-16 -1a16 6 0 0 0 32 0" fill="none" stroke="${ink}" stroke-width="1.5" opacity=".5"/>`;
+  if (k === 'etl') return `<path d="M-18 -16h36l-12 15v15l-12 6v-21Z" fill="${g}"/><path d="M-18 -16h36l-4 5h-28Z" fill="${ink}" opacity=".25"/>`;
+  if (k === 'lake') return [10, 0, -10].map((y, n) => `<path d="M-18 ${y}l18-9 18 9-18 9Z" fill="${g}" opacity="${.45 + n * .25}"/>`).join('');
+  const L = [[-14,-12],[-14,0],[-14,12]], R = [[14,-6],[14,6]];
+  return L.flatMap(a => R.map(b => `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${ink}" stroke-width="1.2" opacity=".35"/>`)).join('') + L.concat(R).map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="${g}"/>`).join('');
+}
+const pipe = $('pipe');
+const drawPipe = () => {
+  const W = pipe.clientWidth, H = pipe.clientHeight; if (!W) return;
+  const vert = W < 640, n = ST.length;
+  const bw = vert ? Math.min(W - 48, 300) : Math.min(210, (W - 80) / n - 28), bh = vert ? 92 : 150;
+  const pos = ST.map((_, k) => vert ? {x:(W - bw) / 2, y:24 + k * ((H - 48 - bh) / (n - 1))} : {x:40 + k * ((W - 80 - bw) / (n - 1)), y:(H - bh) / 2});
+  let out = '';
+  for (let k = 0; k < n - 1; k++){
+    const a = pos[k], b = pos[k + 1];
+    const [x1, y1, x2, y2] = vert ? [a.x + bw / 2, a.y + bh, b.x + bw / 2, b.y] : [a.x + bw, a.y + bh / 2, b.x, b.y + bh / 2];
+    out += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--line)" stroke-width="6" stroke-linecap="round"/><line class="flow" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--g)" stroke-width="3" stroke-linecap="round"/>`;
+  }
+  ST.forEach((s, k) => {
+    const p = pos[k], ix = vert ? p.x + 40 : p.x + bw / 2, iy = vert ? p.y + bh / 2 : p.y + 48, tx = vert ? p.x + 80 : p.x + bw / 2, anc = vert ? 'start' : 'middle', ty = vert ? p.y + bh / 2 - 4 : p.y + 104;
+    out += `<rect x="${p.x}" y="${p.y + 5}" width="${bw}" height="${bh}" rx="16" fill="var(--ink)" opacity=".08"/><rect x="${p.x}" y="${p.y}" width="${bw}" height="${bh}" rx="16" fill="var(--card)" stroke="var(--line)" stroke-width="1.5"/><g transform="translate(${ix} ${iy})">${icon(s.i)}</g><text x="${tx}" y="${ty}" text-anchor="${anc}" fill="var(--ink)" font-family="Space Grotesk, Inter, sans-serif" font-weight="600" font-size="18">${s.t}</text><text x="${tx}" y="${ty + 22}" text-anchor="${anc}" fill="var(--mut)" font-family="Inter, sans-serif" font-size="14">${s.s}</text>`;
+  });
+  pipe.innerHTML = out;
+};
+const roPipe = new ResizeObserver(drawPipe); roPipe.observe(pipe);
+
+/* ---- README vira estudo de caso ---------------------------------------
+   Nos repositórios em destaque, o site lê o README e usa os títulos
+   "Problema", "Solução", "Arquitetura" e "Resultados" (também em inglês,
+   além de Contexto, Desafio, Objetivo, Visão geral e Decisões técnicas),
+   mais a primeira imagem (o diagrama) como capa. Veja o README-modelo.md. */
+const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const KEYS = [
+  ['arq', /^(visao geral do sistema|system overview|system design|design do sistema)\b/, 'Arquitetura'],
+  ['problema', /^(problema|problem)\b/, 'Problema'],
+  ['problema', /^(contexto|context)\b/, 'Contexto'],
+  ['problema', /^(desafio|challenge)\b/, 'Desafio'],
+  ['problema', /^(objetivo|goal)\b/, 'Objetivo'],
+  ['problema', /^(visao geral|overview)\b/, 'Visão geral'],
+  ['solucao', /^(solucao|solution)\b/, 'Solução'],
+  ['solucao', /^(abordagem|approach|como funciona|how it works)\b/, 'Abordagem'],
+  ['solucao', /^(decisoes|decisions|technical highlights|technical decisions|engineering decisions|destaques tecnicos|key decisions)\b/, 'Decisões técnicas'],
+  ['arq', /^(arquitetura|architecture|pipeline|fluxo de dados|data flow)\b/, 'Arquitetura'],
+  ['resultado', /^(resultados?|results?|impacto|impact|metricas|metrics|outcomes?)\b/, 'Resultado']
+];
+const clean = t => t.replace(/!\[[^\]]*\]\([^)]*\)/g, '').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/<[^>]+>/g, '').replace(/[`*]|__/g, '').replace(/^\s*(>|[-+]|\d+[.)])\s+/, '').replace(/\s+/g, ' ').trim();
+const IDIOMA = /\bREADME[\w.-]*\.(md|markdown)\b|^\W*(language|languages|idioma|idiomas|lang)\s*:/i; // linha que só troca de idioma
+function para(lines){
+  const out = []; let list = false;
+  for (const raw of lines){
+    const ln = raw.trim();
+    const skip = !ln || /^(!\[|\[!\[|<img|<p\b|<!--|\||-{3,}|={3,})/i.test(ln) || IDIOMA.test(ln);
+    if (skip){ if (out.length) break; continue; }
+    const li = /^([-+*]|\d+[.)])\s+/.test(ln);
+    if (out.length && li !== list) break;
+    list = li; const c = clean(ln); if (c) out.push(c);
+    if (out.length >= (list ? 3 : 4)) break;
+  }
+  const cut = (s, n) => s.length > n ? s.slice(0, n - 3).replace(/\s+\S*$/, '') + '…' : s;
+  return list ? out.map(s => cut(s, 120)) : cut(out.join(' '), 260);
+}
+function findImg(ln, c){
+  const re = /!\[([^\]]*)\]\(\s*<?([^)\s>]+)>?[^)]*\)|<img\b[^>]*?\bsrc=["']([^"']+)["']/gi; let m;
+  while ((m = re.exec(ln))){
+    const src = (m[2] || m[3] || '').trim();
+    if (!src || /badge|shields\.io|travis|circleci|codecov|coveralls|badgen|forthebadge|\/workflows\/|\/actions\//i.test(src + ' ' + (m[1] || ''))) continue;
+    try {
+      const u = new URL(src.replace(/^\//, ''), `https://raw.githubusercontent.com/${c.user}/${c.repo}/${c.branch}/`);
+      const ok = u.protocol === 'https:' && (/\.(png|jpe?g|gif|webp|svg)$/i.test(u.pathname) || /(^|\.)githubusercontent\.com$/.test(u.hostname) || (u.hostname === 'github.com' && /\/(assets|user-attachments)\//.test(u.pathname)));
+      if (ok) return u.href;
+    } catch (e) {}
+  }
+  return null;
+}
+function parseReadme(md, c){
+  const sec = {}, lab = {}, pri = {}, intro = [], tudo = []; let cur = null, code = false, h2 = false, img = null, chars = 0, titulo = '';
+  for (const ln of md.slice(0, 200000).replace(/\r/g, '').split('\n')){
+    if (/^\s*(```|~~~)/.test(ln)){ code = !code; continue; }
+    if (code) continue;
+    img = img || findImg(ln, c);
+    const tit = /^\s*(#{1,6}(\s|$)|<h[1-6]\b)/i.test(ln);
+    tudo.push(tit ? '' : ln);
+    if (!tit && !IDIOMA.test(ln) && !/^\s*(\||-{3,}|={3,})/.test(ln)) chars += clean(ln).replace(/\s/g, '').length;
+    const h = ln.match(/^(#{1,4})\s+(.+?)\s*#*\s*$/);
+    if (h){
+      if (h[1].length === 1 && !titulo) titulo = clean(h[2]);
+      cur = null;
+      if (h[1].length > 1){
+        h2 = true; const n = KEYS.findIndex(([, re]) => re.test(norm(h[2])));
+        if (n >= 0){ const [key, , nome] = KEYS[n]; if (!(key in pri) || n < pri[key]){ pri[key] = n; lab[key] = nome; sec[key] = []; cur = key; } }
+      }
+      continue;
+    }
+    if (cur) sec[cur].push(ln); else if (!h2) intro.push(ln);
+  }
+  // README sem parágrafo, só lista: o título (quando diz mais que o nome do repositório) resume melhor que os itens
+  const pl = para(tudo), lead = Array.isArray(pl) && titulo.length >= 12 && norm(titulo) !== norm(c.repo) ? titulo : [].concat(pl).join('; ');
+  return {intro: [].concat(para(intro)).join('; '), lead, chars, problema: para(sec.problema || []), solucao: para(sec.solucao || []), arq: para(sec.arq || []), resultado: para(sec.resultado || []), img, lab};
+}
+
+/* ---- GitHub ao vivo ---- */
+let feat = [], rest = [], docs = {}, filtro = 'Todas', tudo = false, snap = null;
+const cache = (key, fn) => { try { const c = JSON.parse(sessionStorage.getItem(key)); if (c && Date.now() - c.t < 18e5) return c.d; } catch (e) {} return null; };
+const keep = (key, d) => { try { sessionStorage.setItem(key, JSON.stringify({t: Date.now(), d})); } catch (e) {} };
+async function gh(path){
+  const hit = cache('gh:' + path); if (hit) return hit;
+  let r;
+  try { r = await fetch('https://api.github.com/' + path, {headers: {Accept: 'application/vnd.github+json'}}); }
+  catch (e) { throw new Error('rede'); }
+  if (!r.ok) throw new Error(r.status);
+  const d = await r.json(); keep('gh:' + path, d); return d;
+}
+// diz ao visitante (e a você) por que a lista não carregou, sem termos técnicos demais
+const motivoFalha = e => {
+  const m = String((e && e.message) || e);
+  if (m === 'rede') return 'sem conexão com o GitHub. Pode ser a internet, um bloqueador de anúncios ou uma pré-visualização sem acesso à internet; abra a página direto no navegador.';
+  if (m === '403' || m === '429') return 'o GitHub recusou a consulta (erro ' + m + '), em geral por excesso de acessos: o limite é de 60 por hora para cada endereço de internet. Tente de novo mais tarde.';
+  if (/^\d{3}$/.test(m)) return 'o GitHub respondeu com erro ' + m + '.';
+  return 'erro no script da página (' + m + ').';
+};
+// projetos.json: lista pronta, gerada todo dia pelo GitHub Actions (veja .github/workflows). Se não existir, estiver quebrado,
+// for de outro usuário ou tiver mais de CFG.snapshotMaxDias dias, a página consulta o GitHub ao vivo como antes.
+async function carregarSnapshot(){
+  if (!/^https?:$/.test(location.protocol)) return null; // arquivo aberto direto do computador ou pré-visualização: o navegador não deixa ler o arquivo, vai direto para o GitHub
+  try {
+    const res = await fetch('projetos.json', {cache: 'no-cache'}); if (!res.ok) return null;
+    const d = await res.json();
+    if (!d || !Array.isArray(d.repos) || !d.repos.length || !d.readmes || typeof d.readmes !== 'object') return null;
+    if (String(d.usuario).toLowerCase() !== CFG.usuario.toLowerCase()) return null;
+    if (!(Date.now() - new Date(d.gerado_em) < CFG.snapshotMaxDias * 864e5)) return null;
+    return d;
+  } catch (e) { return null; }
+}
+const casa = (nome, padrao) => new RegExp('^' + String(padrao).toLowerCase().replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.') + '$').test(String(nome).toLowerCase());
+const temDesc = r => !!(r.description && r.description.trim());
+const cortar = (t, n) => t.length > n ? t.slice(0, n - 1).replace(/[\s,;:.-]+\S*$/, '') + '…' : t;
+// O README vem direto de raw.githubusercontent.com: não gasta o limite de consultas da API do GitHub (60 por hora por visitante)
+const NOMES_README = ['README.md', 'readme.md', 'README.MD', 'Readme.md'];
+async function pegar(url, ms){ // texto, '' (não existe) ou null (não deu para saber)
+  const ac = new AbortController(), t = setTimeout(() => ac.abort(), ms);
+  try { const res = await fetch(url, {signal: ac.signal}); return res.ok ? await res.text() : res.status === 404 ? '' : null; }
+  catch (e) { return null; } finally { clearTimeout(t); }
+}
+async function loadDoc(r){ // objeto: README lido; null: não tem README; undefined: não deu para saber agora
+  if (snap && Object.prototype.hasOwnProperty.call(snap.readmes, r.name)){
+    const t = snap.readmes[r.name];
+    return t && t.trim() ? parseReadme(t, {user: r.owner?.login || CFG.usuario, repo: r.name, branch: r.default_branch || 'main'}) : null;
+  }
+  const key = 'ghd:' + r.full_name, hit = cache(key);
+  if (hit) return hit.k;
+  const branch = r.default_branch || 'main', base = `https://raw.githubusercontent.com/${r.full_name}/${branch}/`, limite = Date.now() + 7000;
+  let incerto = false;
+  for (const f of NOMES_README){
+    const resta = limite - Date.now(); if (resta < 400){ incerto = true; break; }
+    const t = await pegar(base + f, resta);
+    if (t === null){ incerto = true; continue; }
+    if (t.trim()){ const k = parseReadme(t, {user: r.owner?.login || CFG.usuario, repo: r.name, branch}); keep(key, {k}); return k; }
+  }
+  if (!incerto) keep(key, {k: null});
+  return incerto ? undefined : null;
+}
+// aparece se tiver descrição ou um README com texto de verdade (só título, selos ou código não contam)
+const aparece = r => !CFG.exigirConteudo || temDesc(r) || ((docs[r.name] || {}).chars || 0) >= 40;
+const meta = r => `<div class="meta">${r.language ? `<span><i style="background:${LC[r.language] || '#8b949e'}"></i>${esc(r.language)}</span>` : ''}${r.stargazers_count ? `<span>★ ${Number(r.stargazers_count)}</span>` : ''}<span>atualizado ${rel(r.pushed_at)}</span></div>`;
+const slug = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
+const topicTags = (r, n) => { const seen = new Set([slug(r.language || '')]); return (r.topics || []).filter(t => !SKIP.includes(t) && !seen.has(slug(t)) && seen.add(slug(t))).slice(0, n); };
+function caseCard(r){
+  const k = docs[r.name] || {}, demo = safeUrl(r.homepage);
+  const badge = (r.topics || []).map(t => BADGE[t]).find(Boolean);
+  const tags = topicTags(r, 6);
+  const keys = ['problema', 'solucao', 'arq', 'resultado'].filter(x => k[x] && k[x].length);
+  if (keys.length > 3) keys.splice(keys.indexOf('arq'), 1);
+  const nomes = {problema: 'Problema', solucao: 'Solução', arq: 'Arquitetura', resultado: 'Resultado'};
+  const rows = keys.map(x => [(k.lab || {})[x] || nomes[x], k[x]]);
+  const lead = (r.description || '').trim() || k.intro || '';
+  return `<article class="case">${k.img ? `<a class="cover" href="${esc(k.img)}" target="_blank" rel="noopener" aria-label="Abrir a imagem do projeto ${esc(r.name)} em tamanho maior"><img src="${esc(k.img)}" alt="" loading="lazy" onerror="this.parentNode.remove()"></a>` : ''}
+    <div class="cb cl">${badge ? `<span class="status">${badge}</span>` : ''}<h3>${esc(pretty(r.name))}</h3>${lead ? `<p class="lead">${esc(lead)}</p>` : ''}
+    ${rows.length ? `<dl>${rows.map(([a, b]) => `<div><dt>${a}</dt><dd>${Array.isArray(b) ? `<ul>${b.map(i => `<li>${esc(i)}</li>`).join('')}</ul>` : esc(b)}</dd></div>`).join('')}</dl>` : ''}</div>
+    <div class="cb cr">${tags.length ? `<div class="tags">${tags.map(t => `<span>${esc(t)}</span>`).join('')}</div>` : ''}${meta(r)}
+    <div class="acts"><a class="btn pri" href="${esc(r.html_url)}">Ver código</a>${demo ? `<a class="btn" href="${esc(demo)}">Ver online</a>` : ''}</div></div></article>`;
+}
+function card(r){
+  const tags = topicTags(r, 5), demo = safeUrl(r.homepage), lead = (r.description || '').trim() || cortar((docs[r.name] || {}).lead || '', 160);
+  return `<article class="card"><h3><a href="${esc(r.html_url)}">${esc(pretty(r.name))}</a></h3>${lead ? `<p>${esc(lead)}</p>` : ''}
+    <div class="foot">${tags.length ? `<div class="tags">${tags.map(t => `<span>${esc(t)}</span>`).join('')}</div>` : ''}${meta(r)}${demo ? `<div class="meta"><a href="${esc(demo)}">Ver online</a></div>` : ''}</div></article>`;
+}
+const renderCases = () => { $('featWrap').hidden = !feat.length; $('projSub').textContent = feat.length ? 'Destaques primeiro, depois o restante do meu GitHub, sempre atualizado.' : 'Direto do meu GitHub, sempre atualizado.'; $('cases').innerHTML = feat.map(caseCard).join(''); };
+function renderRest(){
+  const list = rest.filter(r => filtro === 'Todas' || r.language === filtro), shown = tudo ? list : list.slice(0, CFG.limiteInicial);
+  $('restHead').hidden = !(feat.length && rest.length);
+  $('restWrap').hidden = !rest.length && feat.length > 0;
+  $('grid').innerHTML = shown.length ? shown.map(card).join('') : `<div class="empty">${rest.length ? 'Nenhum projeto nessa linguagem ainda.' : 'Os primeiros projetos aparecem aqui assim que forem publicados no GitHub.'}</div>`;
+  $('more').hidden = tudo || list.length <= CFG.limiteInicial;
+  $('more').textContent = 'Mostrar todos (' + list.length + ')';
+}
+function chips(){
+  const langs = [...new Set(rest.map(r => r.language).filter(Boolean))];
+  $('chips').hidden = langs.length < 2;
+  $('chips').innerHTML = ['Todas', ...langs].map(l => `<button class="chip" aria-pressed="${l === filtro}" data-l="${esc(l)}">${esc(l)}</button>`).join('');
+}
+$('chips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; filtro = b.dataset.l; tudo = false; chips(); renderRest(); });
+$('more').addEventListener('click', () => { tudo = true; renderRest(); });
+
+// Foto de perfil do GitHub: vem direto do endereço público, sem depender da API
+(() => {
+  const img = new Image(); img.alt = ''; img.decoding = 'async';
+  img.onload = () => { $('av').textContent = ''; $('av').append(img); };
+  img.src = 'https://github.com/' + encodeURIComponent(CFG.usuario) + '.png?size=160';
+})();
+
+(async () => {
+  try {
+    snap = await carregarSnapshot();
+    const all = snap ? snap.repos : await gh('users/' + CFG.usuario + '/repos?per_page=100&sort=pushed');
+    const me = CFG.usuario.toLowerCase(), low = a => (a || []).map(x => String(x).toLowerCase());
+    const oculto = low(CFG.ocultar), fixos = low(CFG.destaques), nome = r => r.name.toLowerCase();
+    // 1) fora pelo nome, tópico ou tipo: forks, arquivados, privados, o repositório do perfil, *.github.io e os padrões de CFG.ocultar
+    const cand = all.filter(r => !r.fork && !r.archived && !r.private && !(r.topics || []).includes(CFG.topicoOcultar) && !oculto.some(p => casa(r.name, p)) && nome(r) !== me && nome(r) !== me + '.github.io');
+    // 2) lê o README de quem não tem descrição (para saber se há conteúdo) e de quem pode ir para o destaque (estudo de caso)
+    const marcado = r => fixos.includes(nome(r)) || (r.topics || []).includes(CFG.topicoDestaque);
+    await Promise.all(cand.filter(r => (CFG.exigirConteudo && !temDesc(r)) || marcado(r)).map(async r => { try { docs[r.name] = await loadDoc(r); } catch (e) {} }));
+    // 3) só o que passou nos dois filtros entra na página
+    const repos = cand.filter(aparece);
+    const byDate = (a, b) => new Date(b.pushed_at) - new Date(a.pushed_at);
+    const manual = fixos.map(n => repos.find(r => nome(r) === n)).filter(Boolean);
+    const marcados = repos.filter(r => (r.topics || []).includes(CFG.topicoDestaque)).sort(byDate);
+    feat = [...new Set([...manual, ...marcados])].slice(0, 4);
+    rest = repos.filter(r => !feat.includes(r)).sort(byDate);
+    $('sRepos').textContent = repos.length;
+    $('sLang').textContent = new Set(repos.map(r => r.language).filter(Boolean)).size;
+    const last = repos.map(r => r.pushed_at).sort().pop();
+    $('sLast').textContent = last ? rel(last) : '–';
+    document.querySelector('section.green').hidden = !repos.length;
+    renderCases(); chips(); renderRest();
+  } catch (e) {
+    // sem acesso ao GitHub (limite de consultas, sem internet ou pré-visualização do app): a faixa de números some e o visitante recebe o caminho direto
+    document.querySelector('section.green').hidden = true;
+    $('chips').hidden = true;
+    console.warn('[portfolio] a lista de projetos não carregou:', e);
+    $('grid').innerHTML = `<div class="empty"><p>Não consegui carregar a lista de projetos agora. Veja todos direto no GitHub ou recarregue a página em alguns minutos.</p><p class="why">Motivo: ${esc(motivoFalha(e))}</p><a class="btn pri" href="https://github.com/${esc(CFG.usuario)}">Abrir meu GitHub</a></div>`;
+  }
+})();
+}
+</script>
+</body>
+</html>
